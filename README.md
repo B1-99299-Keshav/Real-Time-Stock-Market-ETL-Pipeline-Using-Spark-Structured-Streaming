@@ -1,3 +1,4 @@
+
 # Real-Time Stock Market ETL Pipeline 📈⚡
 
 ![System Architecture](02-ETL-Pipeline-Screenshots/01_system_architecture.png)
@@ -77,3 +78,7 @@ The `finnhub_24h_hourly_backfill` DAG orchestrates a one-time backfill (`fetch_h
 | Kafka Producer | Kafka Consumer | Spark Structured Streaming |
 | :---: | :---: | :---: |
 | ![Kafka Producer](02-ETL-Pipeline-Screenshots/02_kafka_producer.png) | ![Kafka Consumer](02-ETL-Pipeline-Screenshots/03_kafka_consumer.png) | ![Spark Streaming Stages](02-ETL-Pipeline-Screenshots/04_spark_streaming_stages.png) |
+
+* **Kafka Producer (`finnhub_websocket_producer.py`):** Maintains a persistent WebSocket connection to Finnhub, captures live trade ticks (`symbol`, `price`, `volume`, `event_time`), and publishes serialized JSON messages to the `market_ticks` topic.
+* **Kafka Consumer (`market_ticks` Verification):** Monitors and validates real-time event ingestion across topic partitions, confirming low-latency message delivery before downstream stream processing.
+* **Spark Structured Streaming (`spark_streaming.py`):** Reads micro-batches from Kafka, applies event-time watermarking for late-arriving ticks, computes 1-minute OHLCV and VWAP aggregations, and executes idempotent upserts into PostgreSQL with fault-tolerant checkpointing.
