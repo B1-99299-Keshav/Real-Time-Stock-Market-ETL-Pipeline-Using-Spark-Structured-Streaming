@@ -48,3 +48,4 @@ CREATE TABLE IF NOT EXISTS pair_analysis_24h (
     avg_price NUMERIC(18, 6) NOT NULL,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
+
