@@ -1,5 +1,6 @@
 
-# Real-Time Stock Market ETL Pipeline 📈⚡
+# Real-Time Stock Market ETL Pipeline Using Spark Structured Streaming 📈
+
 
 ![System Architecture](02-ETL-Pipeline-Screenshots/01_system_architecture.png)
 
