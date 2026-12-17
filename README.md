@@ -1,5 +1,4 @@
 
-
 # Real-Time Stock Market ETL Pipeline Using Spark Structured Streaming 📈
 
 
@@ -10,6 +9,10 @@ An end-to-end real-time market analytics pipeline built using **Kafka, Spark Str
 ---
 
 ## 🏗️ System Architecture
+
+### Data Sources (Dual-API Ingestion)
+* **Finnhub WebSocket API:** Streams real-time trade ticks (`symbol`, `price`, `volume`, `event_time`) into Kafka for 1-minute live candle aggregation.
+* **Twelve Data REST API:** Used by Apache Airflow to backfill the previous 24 hours of hourly OHLCV candles (`candles_1h_backfill`), ensuring complete historical context alongside live streaming data.
 
 ### Data Flow
 1. **`finnhub_websocket_producer.py`** streams live Finnhub trades in real time.
@@ -81,6 +84,6 @@ The `finnhub_24h_hourly_backfill` DAG orchestrates a one-time backfill (`fetch_h
 | :---: | :---: | :---: |
 | ![Kafka Producer](02-ETL-Pipeline-Screenshots/02_kafka_producer.png) | ![Kafka Consumer](02-ETL-Pipeline-Screenshots/03_kafka_consumer.png) | ![Spark Streaming Stages](02-ETL-Pipeline-Screenshots/04_spark_streaming_stages.png) |
 
-* **Kafka Producer (`finnhub_websocket_producer.py`):** Maintains a persistent WebSocket connection to Finnhub, captures live trade ticks (`symbol`, `price`, `volume`, `event_time`), and publishes serialized JSON messages to the `market_ticks` topic.
-* **Kafka Consumer (`market_ticks` Verification):** Monitors and validates real-time event ingestion across topic partitions, confirming low-latency message delivery before downstream stream processing.
-* **Spark Structured Streaming (`spark_streaming.py`):** Reads micro-batches from Kafka, applies event-time watermarking for late-arriving ticks, computes 1-minute OHLCV and VWAP aggregations, and executes idempotent upserts into PostgreSQL with fault-tolerant checkpointing.
+* **Kafka Producer (`finnhub_websocket_producer.py`):** Connects to Finnhub, receives live trade updates (`symbol`, `price`, `volume`, `event_time`), and sends them as JSON messages to the `market_ticks` Kafka topic.
+* **Kafka Consumer (`market_ticks` Verification):** Reads messages from the `market_ticks` topic to verify that live data is arriving properly before Spark processes it.
+* **Spark Structured Streaming (`spark_streaming.py`):** Reads live data batches from Kafka, handles delayed records using a watermark, calculates 1-minute OHLCV candles and VWAP, and saves the updated results into PostgreSQL without duplicates.
